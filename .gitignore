@@ -1,0 +1,15 @@
+# Local SDK and dev scratch tools (see README: .tools\dotnet)
+.tools/
+
+# Build output
+bin/
+obj/
+dist/
+
+# IDE / OS
+.vs/
+*.user
+*.suo
+.idea/
+Thumbs.db
+__pycache__/

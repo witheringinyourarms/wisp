@@ -1,0 +1,133 @@
+<UserControl x:Class="Wisp.Views.ExploreView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Wisp.Controls">
+    <Grid Margin="40,4,28,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,12,0">
+            <Grid DockPanel.Dock="Right" Width="280" VerticalAlignment="Center">
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="34,0,10,0" />
+                <c:Icon Data="{StaticResource I.Search}" Width="15" Height="15" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{StaticResource B.TextTertiary}" IsHitTestVisible="False" />
+                <TextBlock Text="Search effects and presets" Margin="34,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource B.TextTertiary}" IsHitTestVisible="False"
+                           Visibility="{Binding Search, Converter={StaticResource NotNullVis}}" />
+            </Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="Explore" />
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Twenty effect families. Hover a card to see it move; click to put it on your desktop." />
+            </StackPanel>
+        </DockPanel>
+
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Filters}" Margin="0,22,0,6" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="exploreFilter" Content="{Binding}" Checked="OnFilterChecked" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,12,0">
+            <StackPanel Margin="0,8,0,36">
+                <ItemsControl ItemsSource="{Binding View}" Focusable="False">
+                    <ItemsControl.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="2,22,0,12">
+                                        <TextBlock Text="{Binding Name, Converter={StaticResource Upper}}" Style="{StaticResource T.Overline}" />
+                                        <TextBlock Text="{Binding ItemCount}" Style="{StaticResource T.Overline}" Margin="8,0,0,0" Opacity="0.6" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ItemsControl.GroupStyle>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="270" Gap="16" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="card" Style="{StaticResource Card}" Cursor="Hand"
+                                    MouseLeftButtonUp="OnCardClick" Background="{StaticResource B.Surface}">
+                                <StackPanel>
+                                    <Grid Height="164" Margin="1,1,1,0">
+                                        <c:ThumbnailImage Composition="{Binding Composition}" CornerRadius="11" />
+                                        <c:EffectPreview Composition="{Binding Composition}" Surface="{Binding Surface}" CornerRadius="11" AutoBursts="True" Interactive="False" AutopilotSpeed="2.0" PrewarmSeconds="1.9"
+                                                         IsLive="{Binding IsMouseOver, ElementName=card}"
+                                                         Visibility="{Binding IsMouseOver, ElementName=card, Converter={StaticResource Vis}}" />
+                                        <Border Style="{StaticResource Badge}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" IsHitTestVisible="False"
+                                                Visibility="{Binding IsActive, Converter={StaticResource Vis}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="6" Height="6" Fill="{StaticResource B.Success}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Active" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Click="OnFavorite">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource StarButton}">
+                                                    <Setter Property="Content">
+                                                        <Setter.Value>
+                                                            <c:Icon Data="{StaticResource I.Star}" Width="15" Height="15" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                            <Setter Property="Content">
+                                                                <Setter.Value>
+                                                                    <c:Icon Data="{StaticResource I.Star}" Width="15" Height="15" Fill="{StaticResource B.Warning}" Foreground="{StaticResource B.Warning}" />
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </Grid>
+                                    <StackPanel Margin="16,14,16,14">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Width="28" Height="28" ToolTip="Layer this on top of what's running" Click="OnAddLayer">
+                                                <c:Icon Data="{StaticResource I.Layers}" Width="15" Height="15" />
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Width="28" Height="28" ToolTip="Open in Customize" Click="OnCustomize">
+                                                <c:Icon Data="{StaticResource I.Customize}" Width="15" Height="15" />
+                                            </Button>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource T.Title}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource T.Secondary}" FontSize="12.5" Margin="0,4,0,0" Height="36" TextTrimming="WordEllipsis" LineHeight="18" />
+                                        <ItemsControl ItemsSource="{Binding Variants}" Margin="0,10,0,0" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource Btn.Base}" Height="24" Padding="9,0" Margin="0,0,6,6" FontSize="11.5" FontWeight="Medium"
+                                                            Content="{Binding Name}" ToolTip="{Binding Description}" Click="OnVariant" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <Trigger SourceName="card" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="card" Property="BorderBrush" Value="{StaticResource B.BorderStrong}" />
+                                    <Setter TargetName="card" Property="Background" Value="{StaticResource B.Raised}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                    <Setter TargetName="card" Property="BorderBrush" Value="#5A8B7CFF" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Nothing matches that search." Style="{StaticResource T.Secondary}" Margin="2,24,0,0" x:Name="EmptyText" Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

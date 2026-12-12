@@ -1,0 +1,294 @@
+<UserControl x:Class="Wisp.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Wisp.Controls"
+             xmlns:m="clr-namespace:Wisp.Engine.Model;assembly=Wisp.Engine"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <UserControl.Resources>
+        <!-- a settings row: title + description on the left, control on the right -->
+        <Style x:Key="RowTitle" TargetType="TextBlock" BasedOn="{StaticResource T.Body}">
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style x:Key="RowHint" TargetType="TextBlock" BasedOn="{StaticResource T.Secondary}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,3,24,0" />
+            <Setter Property="LineHeight" Value="18" />
+        </Style>
+        <Style x:Key="Divider" TargetType="Border">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{StaticResource B.Border}" />
+            <Setter Property="Margin" Value="-20,16" />
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource T.Title}">
+            <Setter Property="Margin" Value="2,32,0,12" />
+        </Style>
+        <sys:Int32 x:Key="Cap0">0</sys:Int32>
+        <sys:Int32 x:Key="Cap120">120</sys:Int32>
+        <sys:Int32 x:Key="Cap60">60</sys:Int32>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="40,4,40,48" MaxWidth="820" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Settings" />
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="How Wisp behaves on your desktop." />
+
+            <!-- ================= General ================= -->
+            <TextBlock Text="General" Style="{StaticResource Section}" Margin="2,28,0,12" />
+            <Border Style="{StaticResource Card}" Padding="20,16">
+                <StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LaunchAtStartup}">
+                        <StackPanel>
+                            <TextBlock Text="Launch when Windows starts" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Starts with your sign-in. No admin rights needed." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartMinimized}">
+                        <StackPanel>
+                            <TextBlock Text="Start quietly in the tray" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="When launched at sign-in, skip the window and just run the trails." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MinimizeToTrayOnClose}">
+                        <StackPanel>
+                            <TextBlock Text="Keep running when the window is closed" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Closing hides Wisp to the tray. Turn off to quit on close." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Shortcut ================= -->
+            <TextBlock Text="Shortcut" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}" Padding="20,16">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Command="{Binding RecordHotkeyCommand}" MinWidth="150" Margin="0,0,14,0" ToolTip="Click, then press the new combination. Esc cancels.">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource Btn.Base}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRecordingHotkey}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{StaticResource B.Accent}" />
+                                                <Setter Property="Foreground" Value="{StaticResource B.Accent}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <TextBlock Text="{Binding HotkeyText}" />
+                            </Button>
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HotkeyEnabled}" ToolTip="Enable the shortcut" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Turn trails on or off" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Works from any app. Click the button and press a new combination to change it." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Text="{Binding HotkeyError}" Foreground="{StaticResource B.Warning}" FontSize="12.5" Margin="0,10,0,0"
+                               Visibility="{Binding HotkeyError, Converter={StaticResource NullVis}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Performance ================= -->
+            <TextBlock Text="Performance" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}" Padding="20,16">
+                <StackPanel>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="Quality" GroupName="q" IsChecked="{Binding Quality, Converter={StaticResource Eq}, ConverterParameter={x:Static m:QualityMode.Quality}}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="Balanced" GroupName="q" IsChecked="{Binding Quality, Converter={StaticResource Eq}, ConverterParameter={x:Static m:QualityMode.Balanced}}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="Performance" GroupName="q" IsChecked="{Binding Quality, Converter={StaticResource Eq}, ConverterParameter={x:Static m:QualityMode.Performance}}" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="Rendering mode" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Quality: full bloom and particle counts. Balanced: lighter glow. Performance: no bloom and fewer particles; motion stays smooth." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="Display rate" GroupName="cap" IsChecked="{Binding FrameRateCap, Converter={StaticResource Eq}, ConverterParameter={StaticResource Cap0}}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="120 fps" GroupName="cap" IsChecked="{Binding FrameRateCap, Converter={StaticResource Eq}, ConverterParameter={StaticResource Cap120}}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="60 fps" GroupName="cap" IsChecked="{Binding FrameRateCap, Converter={StaticResource Eq}, ConverterParameter={StaticResource Cap60}}" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="Frame rate" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Display rate matches your monitor (up to 165 Hz and beyond). A cap saves power on laptops." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LatencyCompensation}">
+                        <StackPanel>
+                            <TextBlock Text="Latency compensation" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Leads the trail's head slightly by your speed so it stays glued to the pointer." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Interactions ================= -->
+            <TextBlock Text="Interactions" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}" Padding="20,16">
+                <StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ClickBursts}">
+                        <StackPanel>
+                            <TextBlock Text="Click bursts" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Each effect reacts to a left click in its own way." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RightClickReaction}">
+                        <TextBlock Text="Right-click reaction" Style="{StaticResource RowTitle}" />
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding DoubleClickReaction}">
+                        <TextBlock Text="Bigger burst on double-click" Style="{StaticResource RowTitle}" />
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WheelReaction}">
+                        <StackPanel>
+                            <TextBlock Text="Scroll-wheel reaction" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="A small shower upward or downward as you scroll." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IdleAnimation}">
+                        <StackPanel>
+                            <TextBlock Text="Idle animation" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="The effect circles your resting pointer for 15 seconds, then everything stops." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding DirectionChangeAccents}">
+                        <StackPanel>
+                            <TextBlock Text="Accents on sharp turns" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="A small burst when a fast stroke reverses direction." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SpeedSensitivityText}" Foreground="{StaticResource B.TextSecondary}" FontSize="12.5" />
+                        <TextBlock Text="Speed sensitivity" Style="{StaticResource RowTitle}" />
+                    </DockPanel>
+                    <TextBlock Text="How much faster movement thickens trails and throws more particles." Style="{StaticResource RowHint}" />
+                    <Slider Minimum="0" Maximum="2" Value="{Binding SpeedSensitivity}" Margin="0,10,0,0" />
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding BurstIntensityText}" Foreground="{StaticResource B.TextSecondary}" FontSize="12.5" />
+                        <TextBlock Text="Burst size" Style="{StaticResource RowTitle}" />
+                    </DockPanel>
+                    <Slider Minimum="0.25" Maximum="2" Value="{Binding BurstIntensity}" Margin="0,10,0,0" />
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding IdleDelayText}" Foreground="{StaticResource B.TextSecondary}" FontSize="12.5" />
+                        <TextBlock Text="Idle animation delay" Style="{StaticResource RowTitle}" />
+                    </DockPanel>
+                    <Slider Minimum="0.5" Maximum="5" Value="{Binding IdleDelay}" Margin="0,10,0,0" IsEnabled="{Binding IdleAnimation}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Displays ================= -->
+            <TextBlock Text="Displays" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}" Padding="20,16">
+                <StackPanel>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="All displays" GroupName="mon" IsChecked="{Binding Monitors, Converter={StaticResource Eq}, ConverterParameter={x:Static m:MonitorMode.AllMonitors}}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="Main display" GroupName="mon" IsChecked="{Binding Monitors, Converter={StaticResource Eq}, ConverterParameter={x:Static m:MonitorMode.PrimaryOnly}}" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="Where trails appear" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Trails cross seamlessly between monitors, even with different resolutions." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" Content="Follow scaling" GroupName="scale" IsChecked="{Binding Scaling, Converter={StaticResource Eq}, ConverterParameter={x:Static m:ScalingMode.FollowDisplayScaling}}" />
+                                <RadioButton Style="{StaticResource Segment}" Content="Fixed pixels" GroupName="scale" IsChecked="{Binding Scaling, Converter={StaticResource Eq}, ConverterParameter={x:Static m:ScalingMode.FixedPixels}}" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="Display scaling" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Follow scaling keeps effects the same physical size on 4K and 1080p screens." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ContrastOnLight}">
+                        <StackPanel>
+                            <TextBlock Text="Keep glows readable on light backgrounds" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Adds a faint contact shadow under luminous effects so they still show on white pages. Invisible on dark desktops." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideWhenCursorHidden}">
+                        <StackPanel>
+                            <TextBlock Text="Pause while the pointer is hidden" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="For example while typing, or in apps that hide the cursor." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PauseInFullscreen}">
+                        <StackPanel>
+                            <TextBlock Text="Step aside for fullscreen apps" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Pauses while a game, video or presentation has the whole screen. Exclusive-fullscreen games can't show overlays at all." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Updates and data ================= -->
+            <TextBlock Text="Updates and data" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}" Padding="20,16">
+                <StackPanel>
+                    <DockPanel>
+                        <c:Icon Data="{StaticResource I.Info}" Width="17" Height="17" Foreground="{StaticResource B.TextTertiary}" Margin="0,1,12,0" VerticalAlignment="Top" />
+                        <StackPanel>
+                            <TextBlock Text="Updates" Style="{StaticResource RowTitle}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="This build has no update server, so Wisp never checks online. To update, install a newer build over this one; your settings and presets are kept." />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Base}" Content="Open folder" Command="{Binding OpenDataFolderCommand}" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="Settings and presets" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="{Binding DataFolder}" Style="{StaticResource RowHint}" FontFamily="{StaticResource F.Mono}" FontSize="12" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Danger}" Content="Reset settings" Command="{Binding ResetSettingsCommand}" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="Reset application settings" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Restores every option on this page. Presets and favourites stay." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= About ================= -->
+            <TextBlock Text="About" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}" Padding="20,18">
+                <DockPanel>
+                    <Image Source="pack://application:,,,/Assets/wisp-256.png" Width="52" Height="52" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,16,0" VerticalAlignment="Top" />
+                    <StackPanel>
+                        <TextBlock Text="Wisp" Style="{StaticResource T.Heading}" FontSize="19" />
+                        <TextBlock Text="{Binding Version}" Style="{StaticResource T.Secondary}" Margin="0,2,0,0" />
+                        <TextBlock Style="{StaticResource T.Caption}" Margin="0,10,0,0" LineHeight="17">
+                            <Run Text="{Binding Runtime, Mode=OneWay}" /><LineBreak /><Run Text="GPU: " /><Run Text="{Binding Adapter, Mode=OneWay}" /><LineBreak /><Run Text="Interface type: Inter (SIL Open Font License)" />
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
